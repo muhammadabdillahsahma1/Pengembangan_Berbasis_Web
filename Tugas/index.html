@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD Mahasiswa</title>
+</head>
+
+<body>
+
+    <h2>CRUD Mahasiswa</h2>
+
+    <input type="text" id="nama" placeholder="Masukkan nama">
+    <button onclick="tambahData()">Tambah</button>
+
+    <ul id="list"></ul>
+
+    <script>
+        const API = "http://localhost:3000/api/mahasiswa"
+
+        // READ
+=
+        function loadData() {
+            fetch(API)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById("list")
+                    list.innerHTML = ""
+
+                    data.forEach(m => {
+                        list.innerHTML += `
+                            <li>
+                                ${m.nama}
+                                <button onclick="editData(${m.id}, '${m.nama}')">Edit</button>
+                                <button onclick="hapusData(${m.id})">Delete</button>
+                            </li>
+                        `
+                    })
+                })
+        }
+
+        // CREATE
+        function tambahData() {
+            const nama = document.getElementById("nama").value
+
+            fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nama })
+            })
+            .then(() => {
+                document.getElementById("nama").value = ""
+                loadData()
+            })
+        }
+
+        // UPDATE
+
+        function editData(id, namaLama) {
+            const namaBaru = prompt("Edit Nama:", namaLama)
+
+            fetch(`${API}/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nama: namaBaru })
+            })
+            .then(() => loadData())
+        }
+
+        // DELETE
+        function hapusData(id) {
+            fetch(`${API}/${id}`, {
+                method: "DELETE"
+            })
+            .then(() => loadData())
+        }
+
+        loadData()
+    </script>
+
+</body>
+</html>
